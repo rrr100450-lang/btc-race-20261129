@@ -1,4 +1,5 @@
 # Wallets, keys, credentials, and secrets
+wallet/
 wallet.json
 wallet*.json
 *.key
@@ -14,6 +15,7 @@ __pycache__/
 *.log
 *.out
 .DS_Store
+output/
 # JSON files are intentionally excluded by default; explicitly force-add only
 # non-secret competition metadata if ever needed.
 *.json
