@@ -1,0 +1,50 @@
+BTC Race local verification
+Competition: btc-race-4h-20261129-1500
+Scope: local-only; no GitHub push, no make.fun submission, no wallet/private key, no real-money action.
+
+Kit requirements confirmed from RULES.txt, competition.yaml, kit.json and protocol.schema.json
+- Protocol: agent-fun/bars-replay/v1, newline-delimited JSON; one hello, one reply per batch, then done.
+- Runtime supported: Node 22 or Python 3.13; this bot uses Python 3.13 standard library only.
+- Market: CBBTC / USDC, one-minute bars, one-bar (60-second) order-fill latency.
+- Start capital: 1,000 USDC; long-only; no leverage; at most one open position.
+- Per-reply order cap: 16; buy and sell minimum notional: 100 USDC; cash cannot go negative.
+- Costs: 4 bps fill fee, 4 bps pool swap fee, 2 bps modelled slippage, plus pool price impact.
+- Dev window: 1,440 bars / 24 hours; only a positive net PnL after all costs passes the dev gate.
+- Race window: 240 bars / 4 hours, starts 15 minutes after the deadline; ranking is by race-window net PnL.
+- Race guardrails: at least 20 filled orders and maximum drawdown <= 25%.
+- Deadline: 2026-11-30 15:00 UTC (2026-11-30 23:00 Beijing); race starts 15:15 UTC (23:15 Beijing).
+- Prize pool: $100 total; 1st $20, 2nd $11, 3rd $7, 4th $5, 5th $3, 6th-14th $2 each, 15th-50th $1 each.
+- Reproducibility: two executions must emit byte-identical action logs; no clock, network, environment-derived variation, or external files.
+- Submission also requires recorded coding-agent transcripts; competition.yaml sets min_authored_coverage to 80%.
+
+Bot summary
+- Long-only 90%-equity core position, opened on the first tradable bar.
+- First 220 bars: up to 11 small partial trims (~$115) followed by $105 rebuys, spaced 20 bars apart; this creates the minimum race trade count while keeping most capital exposed.
+- One position only; all buys are cash-backed; no shorts, leverage, martingale, or pyramiding.
+- Hard stop at 6% below initial held-bar price; trailing stop at 4.5% below the running price peak.
+- Buy slippage cap 80 bps; protective sell cap 500 bps. Missing bars are skipped and due rotations retry on the next available bar.
+- Strategy is deliberately simple: long-only trend participation with low-notional scheduled rebalancing. It is not a guaranteed edge on the unseen race window.
+
+Historical dev-window grade (official kit local harness, process driver)
+- Dataset: 1,440 CBBTC bars, re-derived by the kit from 43,129 pool-state samples; 0 missing bars.
+- Two executions completed; L1 action-log regrade reproduced byte for byte.
+- Net PnL: +3.546996 USDC; return: +0.3546996%.
+- Filled orders/trades: 23; rejected orders: 0; win rate reported by scorer: 100%.
+- Maximum drawdown: 1.8809324%; fees: 1.645755 USDC.
+- Net PnL at 2x fees: +1.898425 USDC.
+- Dev gate condition (net PnL > 0) passed on this published dev window.
+- Action log SHA-256: 100584a2658884f80d81417deea034d66ec925c194da37d064aeea70db5f4e73.
+- Local result SHA-256: a7ce951fcc1ecb9ac3f507f1099d5fa3878205bce489ee1121119b3a7fee7720.
+
+Synthetic protocol smoke tests
+- Flat-price stream with a missing CBBTC minute: PASS; 51 batches processed, 6 test orders emitted, no crash or malformed output.
+- Synthetic 6.67% price shock: PASS; protective full-position sell emitted.
+- Every synthetic reply stayed at or below the 16-order cap.
+- Python compile check (Python 3.13): PASS.
+
+Environment limitations
+- Docker is not installed here, so the local grade used --driver process (unisolated), not the official Docker sandbox.
+- Local Node is v22.16.0; kit's harness version names Node v26.13.1. Therefore the local result hash is not the server's canonical result hash, although the two local executions matched byte for byte.
+- The local score reports no transcripts and 0% authored coverage. This is expected for this local-only build and would not pass the competition transcript/authorship gate as-is.
+
+No wallet, keypair, private key, GitHub remote, or make.fun submission was created or used.

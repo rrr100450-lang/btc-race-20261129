@@ -1,0 +1,19 @@
+# Wallets, keys, credentials, and secrets
+wallet.json
+wallet*.json
+*.key
+*.pem
+*.seed
+.env
+.env.*
+secrets*
+credentials*
+# Local artifacts
+__pycache__/
+*.py[cod]
+*.log
+*.out
+.DS_Store
+# JSON files are intentionally excluded by default; explicitly force-add only
+# non-secret competition metadata if ever needed.
+*.json
